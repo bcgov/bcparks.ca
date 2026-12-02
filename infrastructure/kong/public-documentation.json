@@ -22505,7 +22505,7 @@
               "hasCanoeCircuitReservations": {
                 "type": "boolean"
               },
-              "hasWinterFee": {
+              "hasWinterFeeDates": {
                 "type": "boolean"
               },
               "isCleanAirSite": {
@@ -22816,7 +22816,7 @@
           "hasCanoeCircuitReservations": {
             "type": "boolean"
           },
-          "hasWinterFee": {
+          "hasWinterFeeDates": {
             "type": "boolean"
           },
           "isCleanAirSite": {
