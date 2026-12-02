@@ -11,7 +11,7 @@ Use this for a real rebuild or for a rehearsal. The steps that are only for a re
 **You need:**
 
 - `oc` logged in (in the OpenShift web console, your name in the top right → **Copy login command**), and `jq`.
-- Helm 4 and the helm-secrets plugins. See [Prerequisite](../../infrastructure/helm/deployment/README.md#prerequisite) in the deployment chart README.
+- Helm 4 and the helm-secrets plugins. See [Prerequisites](../../infrastructure/helm/PREREQUISITES.md).
 - A checkout of bcparks.ca.
 
 ## 1. Go to the chart directory

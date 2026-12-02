@@ -4,32 +4,7 @@ This is a quick overview on how to create deployments using the `bcparks` Helm c
 
 ## Prerequisite
 
-Install the tools. The commands are for macOS with Homebrew; see each tool's site for other platforms, including the [helm-secrets installation guide](https://github.com/jkroepke/helm-secrets/wiki/Installation).
-
-```sh
-# Helm 4 or later (https://helm.sh/docs/intro/install/). If Helm 3 is installed, use brew upgrade helm.
-brew install helm
-helm version --short # should print v4.x
-
-# OpenShift CLI
-brew install openshift-cli
-
-# GnuPG, to convert the helm-secrets author's public key for signature verification
-brew install gnupg
-curl -sL https://github.com/jkroepke.gpg | gpg --dearmor > /tmp/helm-secrets.gpg
-
-# helm-secrets plugin (Helm 4 needs all three packages)
-helm plugin install oci://ghcr.io/jkroepke/helm-secrets/secrets:4.7.9 --keyring /tmp/helm-secrets.gpg
-helm plugin install oci://ghcr.io/jkroepke/helm-secrets/secrets-getter:4.7.9 --keyring /tmp/helm-secrets.gpg
-helm plugin install oci://ghcr.io/jkroepke/helm-secrets/secrets-post-renderer:4.7.9 --keyring /tmp/helm-secrets.gpg
-
-# vals resolves the ref+vault:// references (0.22.0 or later)
-brew install vals
-
-# Vault CLI
-brew tap hashicorp/tap
-brew install hashicorp/tap/vault
-```
+Install the tools listed in [Prerequisites](../PREREQUISITES.md).
 
 Install [crunchy-postgres](../crunchy-postgres/README.md)
 
@@ -186,26 +161,17 @@ Run the following commands from the `infrastructure/helm/deployment` directory.
 
 ## Teardown
 
-The `uninstall` command can be used to remove all resources defined by the Helm chart. Please note that secrets and PVCs created by the Helm chart are not automatically removed.
+> [!CAUTION]
+> `uninstall` removes every resource the chart created, except secrets and PVCs.
+>
+> There are deliberately no copy-and-paste commands here. Type the command yourself, using the namespace and release from the table:
+>
+> `helm -n <namespace> uninstall <release>`
 
-Run the following commands from the `infrastructure/helm/deployment` directory.
-
-### Dev
-
-`helm -n c1643c-dev uninstall main`
-
-### Test
-
-`helm -n c1643c-test uninstall main`
-
-### Prod
-
-`helm -n c1643c-prod uninstall main`
-
-### Alpha Dev (alpha branch)
-
-`helm -n c1643c-dev uninstall   alpha`
-
-### Alpha Test (alpha branch)
-
-`helm -n c1643c-test uninstall   alpha`
+| Environment | Namespace     | Release |
+| ----------- | ------------- | ------- |
+| Dev         | `c1643c-dev`  | `main`  |
+| Test        | `c1643c-test` | `main`  |
+| Prod        | `c1643c-prod` | `main`  |
+| Alpha-Dev   | `c1643c-dev`  | `alpha` |
+| Alpha-Test  | `c1643c-test` | `alpha` |
