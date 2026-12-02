@@ -13,13 +13,11 @@ objects:
         users:
           - name: mike@oxd.com
             role: ROLE_TEAM_MANAGER
-          - name: mark@digitalspace.ca
-            role: ROLE_TEAM_MANAGER
           - name: robert.fiddler@gov.bc.ca
+            role: ROLE_TEAM_MANAGER
+          - name: rex.turgano@gov.bc.ca
             role: ROLE_TEAM_MANAGER
           - name: ayumi@oxd.com
             role: ROLE_TEAM_EDIT
-          - name: sqa.manuji@gmail.com
-            role: ROLE_TEAM_EDIT
-          - name: cameron@digitalspace.ca
+          - name: duncan@oxd.com
             role: ROLE_TEAM_EDIT
