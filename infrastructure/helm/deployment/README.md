@@ -162,7 +162,7 @@ Run the following commands from the `infrastructure/helm/deployment` directory.
 ## Teardown
 
 > [!CAUTION]
-> `uninstall` removes every resource the chart created, except secrets and PVCs.
+> `uninstall` removes every resource the chart created, except the secrets created by Helm hooks (CMS, scheduler, Redis and Strapi token) and the scheduler PVC. The Vault-managed secret is removed; the next install recreates it from Vault.
 >
 > There are deliberately no copy-and-paste commands here. Type the command yourself, using the namespace and release from the table:
 >
