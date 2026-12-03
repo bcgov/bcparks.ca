@@ -22,7 +22,8 @@ DRY_RUN=${DRY_RUN:-}
 
 api() {
   local out
-  if ! out=$(curl -sS --fail-with-body -H "Authorization: Bearer $SYSDIG_TOKEN" -H "Content-Type: application/json" "$@"); then
+  # The token header is read from a file descriptor so it never appears in the process list
+  if ! out=$(curl -sS --fail-with-body -H @<(printf 'Authorization: Bearer %s\n' "$SYSDIG_TOKEN") -H "Content-Type: application/json" "$@"); then
     echo "Request failed: $*" >&2
     echo "$out" >&2
     exit 1
@@ -40,9 +41,9 @@ fi
 echo "Token is for $TEAM"
 
 # The API refuses to create channels (403), so the channel is made in the UI
-channel_id=$(api "$API/api/notificationChannels" | jq -r --arg n "$CHANNEL" '.notificationChannels[] | select(.name == $n) | .id' | head -n1)
+channel_id=$(api "$API/api/notificationChannels" | jq -r --arg n "$CHANNEL" '.notificationChannels[] | select(.name == $n and .type == "EMAIL" and .enabled) | .id' | head -n1)
 if [ -z "$channel_id" ]; then
-  echo "No '$CHANNEL' channel in $TEAM. Create it in Settings → Notification Channels (Email), then re-run." >&2
+  echo "No enabled '$CHANNEL' email channel in $TEAM. Create or enable it in Settings → Notification Channels, then re-run." >&2
   exit 1
 fi
 echo "Using channel '$CHANNEL' ($channel_id)"
@@ -91,7 +92,7 @@ jq -c '.[]' <<EOF | while read -r alert; do
     "name": "${NAME_PREFIX}Postgres pod not ready",
     "severity": "high",
     "duration": 900,
-    "query": "sum(kube_pod_status_ready{kube_namespace_name=\"${NAMESPACE}\", kube_pod_name=~\"crunchy-postgres-ha-.*\", condition=\"true\"}) < ${POSTGRES_PODS}",
+    "query": "(sum(kube_pod_status_ready{kube_namespace_name=\"${NAMESPACE}\", kube_pod_name=~\"crunchy-postgres-ha-.*\", condition=\"true\"}) or vector(0)) < ${POSTGRES_PODS}",
     "description": "Fewer than ${POSTGRES_PODS} Crunchy Postgres pods are ready in ${NAMESPACE}. The site may still work on the remaining pods, but the cluster has less redundancy. Check: oc -n ${NAMESPACE} get pods -l postgres-operator.crunchydata.com/cluster=crunchy-postgres"
   }
 ]

@@ -57,7 +57,6 @@ bcparks.ca (`c1643c`) and the staff portal (`a7dd13`) use the same alerts. The s
 - Full backups run daily at `0 8 * * *`. Incrementals run at `0 0,4,12,16,20 * * *`, skipping 08:00, so the longest normal gap between incrementals is 8 hours.
 - "pgBackRest backup Job failed" keeps firing until the failed Job is deleted or ages out.
 - "Storage over 80% full" covers every PVC in the namespace.
-- "Postgres pod not ready" doesn't fire if every pod is gone, because the sum then has no data.
 - Not covered: WAL archive failures, the S3 (repo2) bucket quota, and a leftover restore section in the cluster spec.
 - To check a query, run it in Explore without its threshold (`> …` or `< …`) and confirm it returns the expected rows.
 - To test the email, temporarily lower the "Storage over 80% full" threshold in the UI below a volume's current usage, wait 10–15 minutes for the email, then set it back to `> 0.8` and wait for the resolved email.
