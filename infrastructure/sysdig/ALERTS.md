@@ -54,7 +54,7 @@ bcparks.ca (`c1643c`) and the staff portal (`a7dd13`) use the same alerts. The s
 
 ## Notes
 
-- Full backups run daily at `0 8 * * *`. Incrementals run at `0 0,4,12,16,20 * * *`, skipping 08:00, so the longest normal gap between incrementals is 8 hours.
+- repo1 (PVC) runs full backups daily at `0 8 * * *` and incrementals at `0 0,4,12,16,20 * * *`, skipping 08:00. repo2 (S3) runs an hour later: full at `0 9 * * *` and incrementals at `0 1,5,13,17,21 * * *`, skipping 09:00. For each repo, the longest normal gap between incrementals is 8 hours.
 - "pgBackRest backup Job failed" keeps firing until the failed Job is deleted or ages out.
 - "Storage over 80% full" covers every PVC in the namespace that Sysdig gets usage metrics for. A PVC that isn't mounted by a running pod has no metrics and isn't checked. To see which PVCs are covered, run the query in Explore without `> 0.8`.
 - Not covered: WAL archive failures, the S3 (repo2) bucket quota, and a leftover restore section in the cluster spec.

@@ -65,7 +65,7 @@ jq -c '.[]' <<EOF | while read -r alert; do
     "severity": "high",
     "duration": 600,
     "query": "time() - max by (kube_cronjob_name) (kube_job_status_completion_time{kube_namespace_name=\"${NAMESPACE}\", kube_cronjob_name=~\".+-repo[12]-full\"}) > 93600",
-    "description": "No successful full pgBackRest backup in 26 hours for this repo in ${NAMESPACE} (full backups run daily at 08:00 UTC). See docs/crunchy-postgres-backup-and-restore/check-backups-repo1.md or check-backups-repo2.md."
+    "description": "No successful full pgBackRest backup in 26 hours for this repo in ${NAMESPACE} (full backups run daily at 08:00 UTC for repo1 and 09:00 UTC for repo2). See docs/crunchy-postgres-backup-and-restore/check-backups-repo1.md or check-backups-repo2.md."
   },
   {
     "name": "${NAME_PREFIX}Storage over 80% full",
@@ -79,7 +79,7 @@ jq -c '.[]' <<EOF | while read -r alert; do
     "severity": "medium",
     "duration": 600,
     "query": "time() - max by (kube_cronjob_name) (kube_job_status_completion_time{kube_namespace_name=\"${NAMESPACE}\", kube_cronjob_name=~\".+-repo[12]-incr\"}) > 32400",
-    "description": "No successful incremental pgBackRest backup in 9 hours for this repo in ${NAMESPACE} (incrementals run at 00, 04, 12, 16 and 20 UTC, so the longest normal gap is 8 hours). See docs/crunchy-postgres-backup-and-restore/check-backups-repo1.md or check-backups-repo2.md."
+    "description": "No successful incremental pgBackRest backup in 9 hours for this repo in ${NAMESPACE} (incrementals run at 00, 04, 12, 16 and 20 UTC for repo1 and an hour later for repo2, so the longest normal gap is 8 hours). See docs/crunchy-postgres-backup-and-restore/check-backups-repo1.md or check-backups-repo2.md."
   },
   {
     "name": "${NAME_PREFIX}Backup history missing",
