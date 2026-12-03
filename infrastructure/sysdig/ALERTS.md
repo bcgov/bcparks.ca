@@ -45,7 +45,7 @@ The script stops if the token isn't for `c1643c-team`, and skips any alert whose
 | No full backup in 26 hours | 10m | High |
 | Storage over 80% full | 10m | Medium |
 | No incremental backup in 9 hours | 10m | Medium |
-| Full backup history missing | 1h | High |
+| Backup history missing | 1h | High |
 | Postgres pod not ready | 15m | High |
 
 Every alert uses the `bcparks.ca alerts` channel, notifies when resolved and when acknowledged, and re-notifies every day while unresolved.

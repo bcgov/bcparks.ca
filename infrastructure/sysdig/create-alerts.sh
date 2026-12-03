@@ -82,11 +82,11 @@ jq -c '.[]' <<EOF | while read -r alert; do
     "description": "No successful incremental pgBackRest backup in 9 hours for this repo in ${NAMESPACE} (incrementals run at 00, 04, 12, 16 and 20 UTC, so the longest normal gap is 8 hours). See docs/crunchy-postgres-backup-and-restore/check-backups-repo1.md or check-backups-repo2.md."
   },
   {
-    "name": "${NAME_PREFIX}Full backup history missing",
+    "name": "${NAME_PREFIX}Backup history missing",
     "severity": "high",
     "duration": 3600,
-    "query": "absent(kube_job_status_completion_time{kube_namespace_name=\"${NAMESPACE}\", kube_cronjob_name=\"crunchy-postgres-repo1-full\"}) or absent(kube_job_status_completion_time{kube_namespace_name=\"${NAMESPACE}\", kube_cronjob_name=\"crunchy-postgres-repo2-full\"})",
-    "description": "Sysdig has no record of a successful full backup for a pgBackRest repo in ${NAMESPACE}, so the \"No full backup in 26 hours\" alert can't fire. First check the backups: oc -n ${NAMESPACE} get cronjobs,jobs | grep full. If the CronJobs are missing or suspended, fix them. If successful full-backup Jobs are listed, the backups are fine and Sysdig has stopped collecting kube_job metrics: check the query in Explore."
+    "query": "absent(kube_job_status_completion_time{kube_namespace_name=\"${NAMESPACE}\", kube_cronjob_name=\"crunchy-postgres-repo1-full\"}) or absent(kube_job_status_completion_time{kube_namespace_name=\"${NAMESPACE}\", kube_cronjob_name=\"crunchy-postgres-repo2-full\"}) or absent(kube_job_status_completion_time{kube_namespace_name=\"${NAMESPACE}\", kube_cronjob_name=\"crunchy-postgres-repo1-incr\"}) or absent(kube_job_status_completion_time{kube_namespace_name=\"${NAMESPACE}\", kube_cronjob_name=\"crunchy-postgres-repo2-incr\"})",
+    "description": "Sysdig has no record of a successful backup for one of the pgBackRest CronJobs in ${NAMESPACE}, so the \"No full backup\" or \"No incremental backup\" alert can't fire for it. First check the backups: oc -n ${NAMESPACE} get cronjobs,jobs | grep repo. If a CronJob is missing or suspended, fix it. If successful Jobs are listed for all four CronJobs, the backups are fine and Sysdig has stopped collecting kube_job metrics: check the query in Explore. After a new install this fires until the first full and incremental backups have run."
   },
   {
     "name": "${NAME_PREFIX}Postgres pod not ready",
