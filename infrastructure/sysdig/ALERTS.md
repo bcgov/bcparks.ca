@@ -20,7 +20,7 @@ Settings → Notification Channels → Add Notification Channel → **Email**
 | Notify when resolved  | On                                                 |
 | Shared with all teams | Off                                                |
 
-Being in the Sysdig team doesn't send anyone alert emails. Only the channel's recipients get them.
+Being in the Sysdig team doesn't send anyone alert emails. Only the channel's recipients get them. When you change the team in `sysdig-team.yaml`, edit the channel's recipients to match.
 
 ## Creating the alerts
 
@@ -56,7 +56,7 @@ bcparks.ca (`c1643c`) and the staff portal (`a7dd13`) use the same alerts. The s
 
 - Full backups run daily at `0 8 * * *`. Incrementals run at `0 0,4,12,16,20 * * *`, skipping 08:00, so the longest normal gap between incrementals is 8 hours.
 - "pgBackRest backup Job failed" keeps firing until the failed Job is deleted or ages out.
-- "Storage over 80% full" covers every PVC in the namespace.
+- "Storage over 80% full" covers every PVC in the namespace that Sysdig gets usage metrics for. A PVC that isn't mounted by a running pod has no metrics and isn't checked. To see which PVCs are covered, run the query in Explore without `> 0.8`.
 - Not covered: WAL archive failures, the S3 (repo2) bucket quota, and a leftover restore section in the cluster spec.
 - To check a query, run it in Explore without its threshold (`> …` or `< …`) and confirm it returns the expected rows.
-- To test the email, temporarily lower the "Storage over 80% full" threshold in the UI below a volume's current usage, wait 10–15 minutes for the email, then set it back to `> 0.8` and wait for the resolved email.
+- To test the email, leave the real alerts alone and create a temporary alert named "TEST: storage" on the same channel, scoped to one PVC with a threshold below its current usage, such as `kubelet_volume_stats_used_bytes{kube_namespace_name="<namespace>", persistentvolumeclaim="crunchy-postgres-repo1"} / kubelet_volume_stats_capacity_bytes{kube_namespace_name="<namespace>", persistentvolumeclaim="crunchy-postgres-repo1"} > 0.01`. The email arrives after about 10–15 minutes; delete the alert to get the resolved email.

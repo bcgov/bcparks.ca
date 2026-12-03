@@ -86,7 +86,7 @@ jq -c '.[]' <<EOF | while read -r alert; do
     "severity": "high",
     "duration": 3600,
     "query": "absent(kube_job_status_completion_time{kube_namespace_name=\"${NAMESPACE}\", kube_cronjob_name=\"crunchy-postgres-repo1-full\"}) or absent(kube_job_status_completion_time{kube_namespace_name=\"${NAMESPACE}\", kube_cronjob_name=\"crunchy-postgres-repo2-full\"})",
-    "description": "No successful full-backup Job exists for a pgBackRest repo in ${NAMESPACE}, so the \"No full backup in 26 hours\" alert can't fire. Check that the crunchy-postgres-repo1-full and crunchy-postgres-repo2-full CronJobs exist and aren't suspended: oc -n ${NAMESPACE} get cronjobs"
+    "description": "Sysdig has no record of a successful full backup for a pgBackRest repo in ${NAMESPACE}, so the \"No full backup in 26 hours\" alert can't fire. First check the backups: oc -n ${NAMESPACE} get cronjobs,jobs | grep full. If the CronJobs are missing or suspended, fix them. If successful full-backup Jobs are listed, the backups are fine and Sysdig has stopped collecting kube_job metrics: check the query in Explore."
   },
   {
     "name": "${NAME_PREFIX}Postgres pod not ready",
