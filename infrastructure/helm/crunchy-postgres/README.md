@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Install Helm 4 and the other tools listed in [Prerequisite](../deployment/README.md#prerequisite) in the deployment chart README
+- Install the tools listed in [Prerequisites](../PREREQUISITES.md)
 
 ## Installing
 
@@ -130,31 +130,21 @@ helm -n c1643c-prod upgrade crunchy . -f values-prod.yaml
 
 ## Teardown
 
-Don't run `uninstall crunchy` unless you really want to lose all your data!
+> [!CAUTION]
+> `uninstall` deletes the database cluster and all its data.
+>
+> There are deliberately no copy-and-paste commands here. Type the command yourself, using the namespace and release from the table:
+>
+> `helm -n <namespace> uninstall <release>`
 
-### Dev
+| Environment | Namespace     | Release         |
+| ----------- | ------------- | --------------- |
+| Dev         | `c1643c-dev`  | `crunchy`       |
+| Alpha-Dev   | `c1643c-dev`  | `crunchy-alpha` |
+| Test        | `c1643c-test` | `crunchy`       |
+| Alpha-Test  | `c1643c-test` | `crunchy-alpha` |
 
-```sh
-# dev:
-helm -n c1643c-dev uninstall crunchy
-
-# alpha-dev:
-helm -n c1643c-dev uninstall crunchy-alpha
-```
-
-### Test
-
-```sh
-# test:
-helm -n c1643c-test uninstall crunchy
-
-# alpha-test:
-helm -n c1643c-test uninstall crunchy-alpha
-```
-
-### Prod
-
-intentionally omitted
+Prod is intentionally omitted.
 
 ---
 

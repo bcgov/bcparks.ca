@@ -42,7 +42,7 @@ Linked from other runbooks when needed: [Clear leftover config](clear-leftover-c
 - Schedules (UTC): repo1 full at 08:00 and incrementals every 4h from 00:00; repo2 full at 09:00 and incrementals every 4h from 01:00.
 - S3 keys are in Vault at `<env>/s3-pgbackrest`, copied into the `s3-pgbackrest` secret.
 
-Everything runs from a terminal on your workstation, in bash or zsh, with `oc` and `jq`. Commands that run inside a pod use `oc exec`. Rebuild from S3 also needs Helm 4 and its plugins (see [Prerequisite](../../infrastructure/helm/deployment/README.md#prerequisite) in the deployment chart README).
+Everything runs from a terminal on your workstation, in bash or zsh, with `oc` and `jq`. Commands that run inside a pod use `oc exec`. Rebuild from S3 also needs Helm 4 and its plugins (see [Prerequisites](../../infrastructure/helm/PREREQUISITES.md)).
 
 ## Rehearsal log
 
