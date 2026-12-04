@@ -19,15 +19,23 @@ module.exports = createCoreController(
         .findMany({
           filters: { advisoryNumber: advisoryNumber },
           sort: ["revisionNumber:desc"],
-          populate: "*",
+          fields: [
+            "revisionNumber",
+            "createdAt",
+            "createdByName",
+            "createdDate",
+            "modifiedByName",
+            "modifiedDate",
+            "submittedByName",
+            "reviewedByName",
+            "reviewedDate",
+            "publishedByName",
+            "publishedDate",
+            "unpublishedByName",
+            "unpublishedDate",
+          ],
+          populate: { advisoryStatus: { fields: ["code"] } },
         });
-
-      // remove createdBy and updatedBy because it's easier to maintain than
-      // changing populate: "*" to include everything else but these fields.
-      for (const version of entities) {
-        delete version.createdBy;
-        delete version.updatedBy;
-      }
 
       return this.sanitizeOutput(entities, ctx);
     },
