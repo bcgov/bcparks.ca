@@ -25,6 +25,11 @@
     @media screen and (min-width: $lgBreakpoint) {
       height: 300px;
     }
+    // Gatsby image wrapper styles
+    .gatsby-image-wrapper {
+      height: 100%;
+      width: 100%;
+    }
     img {
       height: 100%;
       width: 100%;

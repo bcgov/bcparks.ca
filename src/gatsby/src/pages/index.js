@@ -29,6 +29,11 @@ export const query = graphql`
             buttonText
             imageUrl
             imageAltText
+            imageFile {
+              childImageSharp {
+                gatsbyImageData(layout: CONSTRAINED, width: 800)
+              }
+            }
             variation
           }
         }

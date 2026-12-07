@@ -23,6 +23,7 @@ export default function PageContent({ contentType, content }) {
         subTitle={content.subTitle}
         url={content.url}
         imageUrl={content.imageUrl}
+        imageFile={content.imageFile}
         imageAltText={content.imageAltText}
         variation={content.variation}
         buttonText={content.buttonText}
@@ -39,6 +40,7 @@ export default function PageContent({ contentType, content }) {
             subTitle={card.subTitle}
             url={card.url}
             imageUrl={card.imageUrl}
+            imageFile={card.imageFile}
             imageAltText={card.imageAltText}
             variation={card.variation}
             buttonText={card.buttonText}
