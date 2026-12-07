@@ -256,7 +256,7 @@ const ParkOperatingDatesPage = () => {
   const queryData = useStaticQuery(graphql`
     query {
       allStrapiProtectedArea(
-        sort: { slug: ASC }
+        sort: { protectedAreaName: ASC }
         filter: {
           isDisplayed: { eq: true }
           parkOperation: { isActive: { eq: true } }
@@ -349,8 +349,11 @@ const ParkOperatingDatesPage = () => {
   const handleClick = (e) => {
     setCurrentFilter(e.target.value);
   };
+  // Filter by the first letter of the displayed park name
   const filtering = (char) =>
-    parks.filter((park) => park.slug.charAt(0).toUpperCase() === char);
+    parks.filter(
+      (park) => park.protectedAreaName.charAt(0).toUpperCase() === char,
+    );
   const hasResult = filtering(currentFilter).length > 0;
   const filterAdvisoriesByOrcs = (orcs) => {
     return advisories.filter((advisory) =>
