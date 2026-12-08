@@ -59,7 +59,7 @@ export default function LinkCard({
       cardClasses += "";
       break;
   }
-  // Processed image data; only homepage cards query it, so this may be undefined
+  // Processed image data; undefined if the download failed or there's no image
   const image = getImage(imageFile);
 
   return (

@@ -679,6 +679,11 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
               buttonText
               imageUrl
               imageAltText
+              imageFile {
+                childImageSharp {
+                  gatsbyImageData(layout: CONSTRAINED, width: 800)
+                }
+              }
               variation
             }
           }
@@ -700,6 +705,11 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
             buttonText
             imageUrl
             imageAltText
+            imageFile {
+              childImageSharp {
+                gatsbyImageData(layout: CONSTRAINED, width: 800)
+              }
+            }
             variation
           }
           ... on STRAPI__COMPONENT_PARKS_PAGE_HEADER {
