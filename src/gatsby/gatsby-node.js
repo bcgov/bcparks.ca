@@ -73,12 +73,13 @@ exports.onCreateNode = async ({
   }
 
   const { createNode, createNodeField } = actions;
-  // Relative URLs (e.g. /uploads/...) point at Strapi, so make them absolute
-  const url = node.imageUrl.startsWith("/")
-    ? new URL(node.imageUrl, process.env.REACT_APP_CMS_BASE_URL).href
-    : node.imageUrl;
+  let url = node.imageUrl;
 
   try {
+    // Relative URLs (e.g. /uploads/...) point at Strapi, so make them absolute
+    url = url.startsWith("/")
+      ? new URL(url, process.env.REACT_APP_CMS_BASE_URL).href
+      : url;
     // Download the original image into Gatsby's cache as a File node, which
     // gatsby-transformer-sharp then picks up as childImageSharp
     const fileNode = await createRemoteFileNode({
