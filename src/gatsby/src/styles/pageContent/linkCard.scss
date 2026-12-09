@@ -25,6 +25,13 @@
     @media screen and (min-width: $lgBreakpoint) {
       height: 300px;
     }
+    // Gatsby image wrapper styles. GatsbyImage sets an inline transform and
+    // transition on its <img>, so the hover zoom is applied to the wrapper
+    .gatsby-image-wrapper {
+      height: 100%;
+      width: 100%;
+      transition: transform 250ms linear;
+    }
     img {
       height: 100%;
       width: 100%;
@@ -239,7 +246,8 @@
         @media screen and (min-width: $lgBreakpoint) {
           border-left-width: 8px;
         }
-        img {
+        img,
+        .gatsby-image-wrapper {
           transform: scale(1.15);
         }
       }

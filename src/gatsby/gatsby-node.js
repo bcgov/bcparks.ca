@@ -2,6 +2,7 @@ const { graphql } = require("gatsby");
 const slugify = require("slugify");
 const NodePolyfillPlugin = require("node-polyfill-webpack-plugin");
 const parseUrl = require("parse-url");
+const { createRemoteFileNode } = require("gatsby-source-filesystem");
 
 const strapiApiRequest = (graphql, query) =>
   new Promise((resolve, reject) => {
@@ -38,6 +39,63 @@ exports.onPostBuild = ({ reporter }) => {
     reporter.info(`CKEditor styles compiled to: ${outputPath}`);
   } catch (error) {
     reporter.error(`Failed to compile CKEditor.scss: ${error.message}`);
+  }
+};
+
+/**
+ * Downloads LinkCard images at build time so gatsby-plugin-sharp can serve
+ * resized WebP versions (with a resized original-format fallback) instead of
+ * the original files from the object store. The downloaded File node is linked to the LinkCard
+ * via `fields.imageFile`.
+ *
+ * @param {Object} args Gatsby onCreateNode API arguments
+ * @param {Object} args.node The node being created
+ * @param {Object} args.actions Gatsby actions (createNode, createNodeField)
+ * @param {Function} args.createNodeId Gatsby node ID generator
+ * @param {Function} args.getCache Gatsby cache getter
+ * @param {Object} args.reporter Gatsby reporter for logging
+ * @returns {Promise<void>} Resolves once the image is downloaded or skipped
+ */
+exports.onCreateNode = async ({
+  node,
+  actions,
+  createNodeId,
+  getCache,
+  reporter,
+}) => {
+  // Only LinkCard images are optimized; all other nodes are left untouched
+  if (node.internal.type !== "STRAPI__COMPONENT_PARKS_LINK_CARD") {
+    return;
+  }
+  // imageUrl is optional in Strapi; cards without one have nothing to download
+  if (!node.imageUrl) {
+    return;
+  }
+
+  const { createNode, createNodeField } = actions;
+  let url = node.imageUrl;
+
+  try {
+    // Relative URLs (e.g. /uploads/...) point at Strapi, so make them absolute
+    url = url.startsWith("/")
+      ? new URL(url, process.env.REACT_APP_CMS_BASE_URL).href
+      : url;
+    // Download the original image into Gatsby's cache as a File node, which
+    // gatsby-transformer-sharp then picks up as childImageSharp
+    const fileNode = await createRemoteFileNode({
+      url,
+      parentNodeId: node.id,
+      createNode,
+      createNodeId,
+      getCache,
+    });
+    if (fileNode) {
+      // Store the File node ID; the schema's @link resolves it to `imageFile`
+      createNodeField({ node, name: "imageFile", value: fileNode.id });
+    }
+  } catch (error) {
+    // Don't fail the build; LinkCard falls back to the original imageUrl
+    reporter.warn(`Could not download LinkCard image ${url}: ${error.message}`);
   }
 };
 
@@ -469,6 +527,9 @@ exports.createSchemaCustomization = ({ actions }) => {
     subTitle: String
     buttonText: String
     variation: String
+    # Original image downloaded in onCreateNode; sharp optimizes it via
+    # childImageSharp. Null if the card has no imageUrl or the download failed.
+    imageFile: File @link(from: "fields.imageFile")
   }
 
   type STRAPI__COMPONENT_PARKS_CARD_SET implements Node @dontInfer {
@@ -618,6 +679,11 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
               buttonText
               imageUrl
               imageAltText
+              imageFile {
+                childImageSharp {
+                  gatsbyImageData(layout: CONSTRAINED, width: 800)
+                }
+              }
               variation
             }
           }
@@ -639,6 +705,11 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
             buttonText
             imageUrl
             imageAltText
+            imageFile {
+              childImageSharp {
+                gatsbyImageData(layout: CONSTRAINED, width: 800)
+              }
+            }
             variation
           }
           ... on STRAPI__COMPONENT_PARKS_PAGE_HEADER {
