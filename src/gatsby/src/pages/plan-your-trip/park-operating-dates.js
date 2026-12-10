@@ -432,10 +432,10 @@ const ParkOperatingDatesPage = () => {
     setParkFeaturesLoadError(false);
 
     try {
-      // Initially, load just the visible data for the default filters
+      // Initially, load just the visible data for the parks in the default filter
       const { data: initialData } = await getAllParkFeatures(
         apiBaseUrl,
-        initialFilter,
+        filtering(initialFilter).map((park) => park.orcs),
       );
       setParkFeatures(initialData);
       setIsInitialLoading(false);
