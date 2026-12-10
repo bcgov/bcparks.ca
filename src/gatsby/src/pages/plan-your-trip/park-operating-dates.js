@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { graphql, useStaticQuery, Link } from "gatsby";
+import { deburr, find, sortBy } from "lodash";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCircleChevronRight } from "@fortawesome/free-solid-svg-icons";
 import { ProgressBar } from "react-bootstrap";
@@ -18,6 +19,33 @@ import { getAllParkFeatures } from "../../utils/apiHelper";
 import { getParkDates } from "../../utils/parkDatesHelper";
 import { loadAllAdvisories } from "../../utils/advisoryHelper";
 import "../../styles/listPage.scss";
+
+/**
+ * Strips diacritics so names sort and filter by their base letters,
+ * e.g. "Ẁaẁaƛ" -> "Wawaƛ".
+ *
+ * @param {string|null|undefined} str - The string to normalize
+ * @returns {string} The string without diacritics
+ */
+const stripDiacritics = (str) => deburr((str || "").normalize("NFD"));
+
+/**
+ * Returns the name used to filter and sort a park: the displayed
+ * protectedAreaName, or the "Basic" (ASCII) park name when the displayed
+ * name doesn't start with A–Z (e.g. "ȽÁU,WELṈEW̱/John Dean Park"), then
+ * the slug.
+ *
+ * @param {Object} park - The protected area node
+ * @returns {string} The name to filter and sort by, without diacritics
+ */
+const getParkFilterName = (park) => {
+  const candidates = [
+    park.protectedAreaName,
+    find(park.parkNames, ["parkNameType.nameType", "Basic"])?.parkName,
+    park.slug,
+  ].map(stripDiacritics);
+  return find(candidates, (name) => /^[A-Z]/i.test(name)) || candidates[2];
+};
 
 const ParkLink = ({
   park,
@@ -256,7 +284,7 @@ const ParkOperatingDatesPage = () => {
   const queryData = useStaticQuery(graphql`
     query {
       allStrapiProtectedArea(
-        sort: { protectedAreaName: ASC }
+        sort: { slug: ASC }
         filter: {
           isDisplayed: { eq: true }
           parkOperation: { isActive: { eq: true } }
@@ -269,6 +297,12 @@ const ParkOperatingDatesPage = () => {
           protectedAreaName
           marineProtectedArea
           type
+          parkNames {
+            parkName
+            parkNameType {
+              nameType
+            }
+          }
         }
       }
       allStrapiMenu(sort: { order: ASC }, filter: { show: { eq: true } }) {
@@ -303,7 +337,9 @@ const ParkOperatingDatesPage = () => {
   // constants
   const apiBaseUrl = `${queryData.site.siteMetadata.apiURL}/api`;
   const menuContent = queryData?.allStrapiMenu?.nodes || [];
-  const parks = queryData?.allStrapiProtectedArea?.nodes || [];
+  const parks = sortBy(queryData?.allStrapiProtectedArea?.nodes || [], (park) =>
+    getParkFilterName(park).toLowerCase(),
+  );
   const filters = [
     "All",
     "A",
@@ -349,10 +385,10 @@ const ParkOperatingDatesPage = () => {
   const handleClick = (e) => {
     setCurrentFilter(e.target.value);
   };
-  // Filter by the first letter of the displayed park name
+  // Filter by the first letter of the displayed (or "Basic") park name
   const filtering = (char) =>
     parks.filter(
-      (park) => park.protectedAreaName.charAt(0).toUpperCase() === char,
+      (park) => getParkFilterName(park).charAt(0).toUpperCase() === char,
     );
   const hasResult = filtering(currentFilter).length > 0;
   const filterAdvisoriesByOrcs = (orcs) => {
