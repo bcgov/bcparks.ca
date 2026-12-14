@@ -122,6 +122,14 @@ module.exports = {
                 managementDocuments: {
                   populate: ["documentType"],
                 },
+                parkNames: {
+                  fields: ["parkName"],
+                  populate: {
+                    parkNameType: {
+                      fields: ["nameType"],
+                    },
+                  },
+                },
                 biogeoclimaticZones: {
                   fields: "*",
                 },
