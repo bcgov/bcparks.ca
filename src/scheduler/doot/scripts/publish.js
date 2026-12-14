@@ -84,6 +84,18 @@ exports.dootPublish = async function () {
           errorProcessingMessage = true;
           break;
         }
+
+        // Stop if the park, area or feature isn't in Strapi. With no IDs, the
+        // gate lookup would match unrelated gates and overwrite or delete them.
+        if (!protectedAreaDocId && !parkAreaDocId && !parkFeatureDocId) {
+          logger.error(
+            `dootPublish() failed: no Strapi entity found for ${relationName ?? "item without orcs, orcsAreaNumber or orcsFeatureNumber"}`,
+            message.documentId,
+          );
+          errorProcessingMessage = true;
+          break;
+        }
+
         let parkGateDocIds;
         try {
           parkGateDocIds = await getParkGateDocIds(
