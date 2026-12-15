@@ -27,7 +27,7 @@
     "node-schedule": "^2.1.2",
     "nodemailer": "^6.10.1",
     "proj4": "^2.23.0",
-    "qs": "^6.17.1",
+    "qs": "^6.17.2",
     "simple-oauth2": "^5.1.0",
     "winston": "^3.19.0"
   },
