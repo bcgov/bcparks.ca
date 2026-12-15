@@ -139,6 +139,28 @@ test("missing gate info clears gate hours without clearing the note", async () =
   assert.deepEqual(result.removedQueueIds, ["task-1"]);
 });
 
+test("winter fee items without gate info leave the existing gate unchanged", async () => {
+  const existingGate = {
+    hasGate: true,
+    gateNote: "Existing note",
+    gateOpenHoursStartTime: "08:00:00",
+    gateOpenHoursEndTime: "20:00:00",
+  };
+  const result = await publishItem(
+    { orcs: 1, operatingYear: 2026, seasonType: "winter", dateRanges: [] },
+    existingGate,
+  );
+
+  assert.deepEqual(result.gate, existingGate);
+  assert.ok(
+    !result.requests.some((request) =>
+      request.url.startsWith("/api/park-gates"),
+    ),
+  );
+  assert.deepEqual(result.errors, []);
+  assert.deepEqual(result.removedQueueIds, ["task-1"]);
+});
+
 test("existing gate notes are not replaced by DOOT gate info", async () => {
   const result = await publishItem(
     { orcs: 1, gateInfo: { hasGate: true, gateNote: "Unexpected note" } },

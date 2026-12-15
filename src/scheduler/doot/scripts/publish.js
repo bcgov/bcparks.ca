@@ -167,10 +167,12 @@ exports.dootPublish = async function () {
               break;
             }
           }
-        } else {
+        } else if (item.seasonType !== "winter") {
           // If gateInfo is not provided in the input, update any existing park-gates records
           // for this entity to indicate no gate info
           // Preserves gateNote because DOOT currently does not manage notes.
+          // Winter fee items never include gateInfo (gates are managed with the regular season),
+          // so they leave existing park-gates records unchanged.
           if (parkGateDocIds.length > 0) {
             try {
               await cmsAxios.put(`/api/park-gates/${parkGateDocIds[0]}`, {
