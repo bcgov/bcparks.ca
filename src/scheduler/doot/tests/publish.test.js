@@ -6,9 +6,15 @@ const assert = require("node:assert/strict");
  * @param {object} item DOOT message item
  * @param {object|null} initialGate Existing park-gate record, or null if none exists
  * @param {object[]} dates Existing Strapi date records
+ * @param {object} entityDocIds Result returned by the mocked getEntityDocIds
  * @returns {Promise<object>} Resulting gate, dates, requests, errors, and removed queue IDs
  */
-async function publishItem(item, initialGate, dates = []) {
+async function publishItem(
+  item,
+  initialGate,
+  dates = [],
+  entityDocIds = { protectedAreaDocId: "park-1", relationName: "park:1" },
+) {
   let gate = initialGate && { ...initialGate };
   let remainingDates = [...dates];
   const requests = [];
@@ -53,10 +59,7 @@ async function publishItem(item, initialGate, dates = []) {
       },
     },
     "../utils/helper": {
-      getEntityDocIds: async () => ({
-        protectedAreaDocId: "park-1",
-        relationName: "park:1",
-      }),
+      getEntityDocIds: async () => entityDocIds,
       getParkGateDocIds: async () => (gate ? ["gate-1"] : []),
       getDateTypeMap: async () => new Map([[1, "date-type-1"]]),
     },
@@ -184,3 +187,25 @@ test("creating a gate uses DOOT's empty note placeholder", async () => {
   assert.deepEqual(result.errors, []);
   assert.deepEqual(result.removedQueueIds, ["task-1"]);
 });
+
+// Unknown entities must not touch gates or dates, and the task must stay queued
+test.each([
+  ["park", { orcs: 9991234 }, "park:9991234"],
+  ["area", { orcsAreaNumber: "9991234-1" }, "area:9991234-1"],
+  ["feature", { orcsFeatureNumber: "9991234-1-1" }, "feature:9991234-1-1"],
+])(
+  "an unknown %s is flagged as an error without changing data",
+  async (_label, keys, relationName) => {
+    const result = await publishItem(
+      { ...keys, operatingYear: 2027, gateInfo: { hasGate: false } },
+      { gateNote: "Unrelated park's note" },
+      [],
+      { relationName },
+    );
+
+    assert.deepEqual(result.requests, []);
+    assert.equal(result.errors.length, 1);
+    assert.match(result.errors[0], new RegExp(relationName));
+    assert.deepEqual(result.removedQueueIds, []);
+  },
+);
