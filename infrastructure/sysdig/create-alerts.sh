@@ -58,7 +58,7 @@ jq -c '.[]' <<EOF | while read -r alert; do
     "severity": "high",
     "duration": 600,
     "query": "max by (kube_cronjob_name, kube_job_name) (kube_job_failed{kube_namespace_name=\"${NAMESPACE}\", kube_cronjob_name=~\".+-repo[12]-(full|incr)\"}) > 0 unless on (kube_cronjob_name, kube_job_name) max by (kube_cronjob_name, kube_job_name) (kube_job_status_completion_time{kube_namespace_name=\"${NAMESPACE}\", kube_cronjob_name=~\".+-repo[12]-(full|incr)\"})",
-    "description": "A Crunchy pgBackRest backup Job failed in ${NAMESPACE}: every retry failed and the Job never completed. See docs/crunchy-postgres-backup-and-restore/check-backups-repo1.md (or repo2). The alert stays open until the failed Job is deleted: oc -n ${NAMESPACE} delete job <job>"
+    "description": "A Crunchy pgBackRest backup Job in ${NAMESPACE} has a failed attempt and hasn't completed. It may still be retrying, and the alert resolves if a retry succeeds. Check the Job: oc -n ${NAMESPACE} get job <job>. If it shows Failed, see docs/crunchy-postgres-backup-and-restore/check-backups-repo1.md (or repo2), then delete the Job to clear the alert: oc -n ${NAMESPACE} delete job <job>"
   },
   {
     "name": "${NAME_PREFIX}No full backup in 26 hours",
