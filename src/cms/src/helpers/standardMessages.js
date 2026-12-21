@@ -2,14 +2,16 @@
 // (e.g. "&nbsp;", "&#160;", "&#0160;", "&#xA0;", "&#x00a0;")
 const NBSP_PATTERN = /&nbsp;|&NonBreakingSpace;|&#0*160;|&#x0*a0;|\u00a0/giu;
 
-// Tags that count as content even without any text
-const CONTENT_TAG_PATTERN = /<(img|iframe|video|audio|embed|object)[\s>]/iu;
+// Tags that count as content even without any text, such as media, horizontal
+// rules from the editor toolbar, and inline SVG pasted through source editing
+const CONTENT_TAG_PATTERN =
+  /<(img|iframe|video|audio|embed|object|hr|svg)[\s/>]/iu;
 
 /**
  * Checks whether HTML has no visible content, such as "<p></p>" or
  * "<p>&nbsp;</p>". This only detects content; it doesn't sanitize the HTML.
  * @param {string|null|undefined} html HTML from a rich text field
- * @returns {boolean} True if there is no visible text or media
+ * @returns {boolean} True if there is no visible text, media, rule or SVG
  */
 function isBlankHtml(html) {
   if (!html) return true;

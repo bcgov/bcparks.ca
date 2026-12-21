@@ -33,6 +33,27 @@ describe("isBlankHtml", () => {
     expect(isBlankHtml("<p>Trail closed.</p>")).toBe(false);
     expect(isBlankHtml("<p>&#1600;</p>")).toBe(false);
     expect(isBlankHtml('<p><img src="map.png" alt="Map"></p>')).toBe(false);
+    expect(isBlankHtml('<p><img src="map.png" alt="Map"/></p>')).toBe(false);
+  });
+
+  it("treats horizontal rules as content", () => {
+    expect(isBlankHtml("<hr>")).toBe(false);
+    expect(isBlankHtml("<hr/>")).toBe(false);
+    expect(isBlankHtml("<p></p><hr />")).toBe(false);
+    expect(isBlankHtml('<HR class="divider">')).toBe(false);
+  });
+
+  it("treats inline SVG with shapes as content", () => {
+    expect(
+      isBlankHtml(
+        '<svg width="10" height="10"><circle cx="5" cy="5" r="4"></circle></svg>',
+      ),
+    ).toBe(false);
+    expect(
+      isBlankHtml(
+        '<p><svg viewBox="0 0 10 10"><path d="M0 0L10 10"/></svg></p>',
+      ),
+    ).toBe(false);
   });
 });
 
@@ -59,6 +80,19 @@ describe("buildDescriptionWithStandardMessages", () => {
       }),
     ).toBe(
       "<div><p>Trail closed.</p></div><div><p>Boil water before use.</p></div>",
+    );
+  });
+
+  it("keeps descriptions that only contain a horizontal rule or SVG", () => {
+    expect(
+      buildDescriptionWithStandardMessages({
+        description: "<hr>",
+        standardMessages: [
+          { description: '<svg><rect width="4" height="4"></rect></svg>' },
+        ],
+      }),
+    ).toBe(
+      '<div><hr></div><div><svg><rect width="4" height="4"></rect></svg></div>',
     );
   });
 
