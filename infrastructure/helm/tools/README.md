@@ -18,7 +18,16 @@ Run the following commands from the `infrastructure/helm/tools` directory.
 
 ### Teardown
 
-`helm -n c1643c-tools uninstall bcparks-tools`
+> [!CAUTION]
+> `uninstall` removes every resource the tools chart created.
+>
+> There are deliberately no copy-and-paste commands here. Type the command yourself, using the namespace and release from the table:
+>
+> `helm -n <namespace> uninstall <release>`
+
+| Environment | Namespace      | Release         |
+| ----------- | -------------- | --------------- |
+| Tools       | `c1643c-tools` | `bcparks-tools` |
 
 The chart also installs the BuildConfig and RBAC for the Playwright tests on OpenShift. See [tests/e2e/openshift/README.md](../../../tests/e2e/openshift/README.md).
 

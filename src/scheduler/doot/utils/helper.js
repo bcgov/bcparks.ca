@@ -69,13 +69,28 @@ async function getDateTypeMap() {
   return dateTypeMap;
 }
 
-// Get all park-gates documentIds matching the provided entity documentIds.
-// Returns an array of documentIds.
+/**
+ * Gets all park-gates documentIds matching the provided entity documentIds.
+ *
+ * @param {string|undefined} protectedAreaDocId Strapi documentId of the protected area
+ * @param {string|undefined} parkAreaDocId Strapi documentId of the park area
+ * @param {string|undefined} parkFeatureDocId Strapi documentId of the park feature
+ * @returns {Promise<string[]>} documentIds of the matching park-gates records
+ * @throws {Error} If no documentId is provided, or if the request fails
+ */
 async function getParkGateDocIds(
   protectedAreaDocId,
   parkAreaDocId,
   parkFeatureDocId,
 ) {
+  // Refuse to run unfiltered: with no IDs, axios drops the filters and the
+  // request would return gates for unrelated parks
+  if (!protectedAreaDocId && !parkAreaDocId && !parkFeatureDocId) {
+    throw new Error(
+      "getParkGateDocIds() requires a protectedArea, parkArea or parkFeature documentId",
+    );
+  }
+
   const gateParams = {
     filters: {
       protectedArea: protectedAreaDocId

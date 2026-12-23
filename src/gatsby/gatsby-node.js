@@ -2,6 +2,7 @@ const { graphql } = require("gatsby");
 const slugify = require("slugify");
 const NodePolyfillPlugin = require("node-polyfill-webpack-plugin");
 const parseUrl = require("parse-url");
+const { createRemoteFileNode } = require("gatsby-source-filesystem");
 
 const strapiApiRequest = (graphql, query) =>
   new Promise((resolve, reject) => {
@@ -38,6 +39,63 @@ exports.onPostBuild = ({ reporter }) => {
     reporter.info(`CKEditor styles compiled to: ${outputPath}`);
   } catch (error) {
     reporter.error(`Failed to compile CKEditor.scss: ${error.message}`);
+  }
+};
+
+/**
+ * Downloads LinkCard images at build time so gatsby-plugin-sharp can serve
+ * resized WebP versions (with a resized original-format fallback) instead of
+ * the original files from the object store. The downloaded File node is linked to the LinkCard
+ * via `fields.imageFile`.
+ *
+ * @param {Object} args Gatsby onCreateNode API arguments
+ * @param {Object} args.node The node being created
+ * @param {Object} args.actions Gatsby actions (createNode, createNodeField)
+ * @param {Function} args.createNodeId Gatsby node ID generator
+ * @param {Function} args.getCache Gatsby cache getter
+ * @param {Object} args.reporter Gatsby reporter for logging
+ * @returns {Promise<void>} Resolves once the image is downloaded or skipped
+ */
+exports.onCreateNode = async ({
+  node,
+  actions,
+  createNodeId,
+  getCache,
+  reporter,
+}) => {
+  // Only LinkCard images are optimized; all other nodes are left untouched
+  if (node.internal.type !== "STRAPI__COMPONENT_PARKS_LINK_CARD") {
+    return;
+  }
+  // imageUrl is optional in Strapi; cards without one have nothing to download
+  if (!node.imageUrl) {
+    return;
+  }
+
+  const { createNode, createNodeField } = actions;
+  let url = node.imageUrl;
+
+  try {
+    // Relative URLs (e.g. /uploads/...) point at Strapi, so make them absolute
+    url = url.startsWith("/")
+      ? new URL(url, process.env.REACT_APP_CMS_BASE_URL).href
+      : url;
+    // Download the original image into Gatsby's cache as a File node, which
+    // gatsby-transformer-sharp then picks up as childImageSharp
+    const fileNode = await createRemoteFileNode({
+      url,
+      parentNodeId: node.id,
+      createNode,
+      createNodeId,
+      getCache,
+    });
+    if (fileNode) {
+      // Store the File node ID; the schema's @link resolves it to `imageFile`
+      createNodeField({ node, name: "imageFile", value: fileNode.id });
+    }
+  } catch (error) {
+    // Don't fail the build; LinkCard falls back to the original imageUrl
+    reporter.warn(`Could not download LinkCard image ${url}: ${error.message}`);
   }
 };
 
@@ -247,12 +305,12 @@ exports.createSchemaCustomization = ({ actions }) => {
     data: STRAPI_PROTECTED_AREA_SPECIALNOTES_TEXTNODE @link(by: "id", from: "data___NODE")
   }
 
-  type STRAPI_PROTECTED_AREA_LOCATIONNOTES_TEXTNODE implements Node @dontInfer {
-    locationNotes: String
+  type STRAPI_PROTECTED_AREA_LOCATIONDESCRIPTION_TEXTNODE implements Node @dontInfer {
+    locationDescription: String
   }
 
-  type STRAPI_PROTECTED_AREALocationNotes {
-    data: STRAPI_PROTECTED_AREA_LOCATIONNOTES_TEXTNODE @link(by: "id", from: "data___NODE")
+  type STRAPI_PROTECTED_AREALocationDescription {
+    data: STRAPI_PROTECTED_AREA_LOCATIONDESCRIPTION_TEXTNODE @link(by: "id", from: "data___NODE")
   }
 
   type STRAPI_PROTECTED_AREA_RESERVATIONS_TEXTNODE implements Node @dontInfer {
@@ -339,7 +397,7 @@ exports.createSchemaCustomization = ({ actions }) => {
     description: STRAPI_PROTECTED_AREADescription
     safetyInfo: STRAPI_PROTECTED_AREASafetyInfo
     specialNotes: STRAPI_PROTECTED_AREASpecialNotes
-    locationNotes: STRAPI_PROTECTED_AREALocationNotes
+    locationDescription: STRAPI_PROTECTED_AREALocationDescription
     reservations: STRAPI_PROTECTED_AREAReservations
     maps: STRAPI_PROTECTED_AREAMaps
     managementPlanning: STRAPI_PROTECTED_AREAManagementPlanning
@@ -469,6 +527,9 @@ exports.createSchemaCustomization = ({ actions }) => {
     subTitle: String
     buttonText: String
     variation: String
+    # Original image downloaded in onCreateNode; sharp optimizes it via
+    # childImageSharp. Null if the card has no imageUrl or the download failed.
+    imageFile: File @link(from: "fields.imageFile")
   }
 
   type STRAPI__COMPONENT_PARKS_CARD_SET implements Node @dontInfer {
@@ -559,6 +620,30 @@ exports.createSchemaCustomization = ({ actions }) => {
   createTypes(typeDefs);
 };
 
+exports.createResolvers = ({ createResolvers }) => {
+  createResolvers({
+    STRAPI_AUDIO_CLIP: {
+      url: {
+        resolve: async (source, args, context) => {
+          const fileNodeId = source.file___NODE;
+          const file = fileNodeId
+            ? await context.nodeModel.getNodeById({
+                id: fileNodeId,
+                type: "STRAPI__MEDIA",
+              })
+            : null;
+          if (file?.url) {
+            return file.url.startsWith("/")
+              ? new URL(file.url, process.env.REACT_APP_CMS_BASE_URL).href
+              : file.url;
+          }
+          return source.url || null;
+        },
+      },
+    },
+  });
+};
+
 exports.createPages = async ({ graphql, actions, reporter }) => {
   const pageQuery = `
   {
@@ -594,6 +679,11 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
               buttonText
               imageUrl
               imageAltText
+              imageFile {
+                childImageSharp {
+                  gatsbyImageData(layout: CONSTRAINED, width: 800)
+                }
+              }
               variation
             }
           }
@@ -615,6 +705,11 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
             buttonText
             imageUrl
             imageAltText
+            imageFile {
+              childImageSharp {
+                gatsbyImageData(layout: CONSTRAINED, width: 800)
+              }
+            }
             variation
           }
           ... on STRAPI__COMPONENT_PARKS_PAGE_HEADER {

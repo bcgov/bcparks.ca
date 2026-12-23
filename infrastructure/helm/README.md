@@ -10,7 +10,7 @@ Helm charts for deploying BC Parks infrastructure on OpenShift.
 
 ## Usage
 
-1. Download and install the [Helm CLI](https://helm.sh/docs/intro/install/)
+1. Install the tools listed in [Prerequisites](./PREREQUISITES.md)
 2. Log into the OpenShift cluster:
    ```sh
    oc login --token=<your-token> --server=https://api.gold.devops.gov.bc.ca:6443

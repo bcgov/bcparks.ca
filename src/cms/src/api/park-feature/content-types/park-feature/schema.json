@@ -87,7 +87,7 @@
       "type": "boolean",
       "default": null
     },
-    "hasWinterFee": {
+    "hasWinterFeeDates": {
       "type": "boolean",
       "default": null
     },

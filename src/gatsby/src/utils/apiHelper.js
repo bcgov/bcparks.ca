@@ -69,28 +69,28 @@ const PARK_GATE_DATES = {
 };
 
 /**
- * Retrieves all park features from the API, optionally filtered by starting letter
+ * Retrieves all park features from the API, optionally filtered by park ORCS
  * @param {string} apiBaseUrl - The base URL for the API
- * @param {string|null} [startingLetter=null] - Optional filter to get parks starting with this letter
+ * @param {number[]|null} [orcsList=null] - Optional list of park ORCS to get features for
  * @returns {Promise<Object>} Promise that resolves to the API response data containing park features
  * @throws {Error} Throws an error if the API request fails
  * @example
  * // Get all park features
  * const allFeatures = await getAllParkFeatures(apiBaseUrl)
  *
- * // Get park features for parks starting with 'A'
- * const aFeatures = await getAllParkFeatures(apiBaseUrl, 'A')
+ * // Get park features for specific parks
+ * const someFeatures = await getAllParkFeatures(apiBaseUrl, [1, 2, 3])
  */
-const getAllParkFeatures = async (apiBaseUrl, startingLetter = null) => {
+const getAllParkFeatures = async (apiBaseUrl, orcsList = null) => {
   const filters = {
     isActive: true,
   };
 
-  // Add starting letter filter, if provided
-  if (startingLetter) {
+  // Add ORCS filter, if provided
+  if (orcsList) {
     filters.protectedArea = {
-      protectedAreaName: {
-        $startsWith: startingLetter,
+      orcs: {
+        $in: orcsList,
       },
     };
   }

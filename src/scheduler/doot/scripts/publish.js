@@ -9,7 +9,9 @@ const {
 const { dootSplitMessage } = require("./splitMessage");
 
 /**
- * Publishes DOOT date and gate info to Strapi
+ * Publishes DOOT date and gate info to Strapi.
+ *
+ * @returns {Promise<void>} Resolves after processing queued publish tasks
  */
 exports.dootPublish = async function () {
   let queue;
@@ -54,7 +56,14 @@ exports.dootPublish = async function () {
         logger.info(
           `Splitting dootpublish task with ${jsonData.length} items into separate messages`,
         );
-        await dootSplitMessage(message);
+        try {
+          await dootSplitMessage(message);
+        } catch (error) {
+          logger.error(
+            `dootPublish() failed while splitting message: ${error}`,
+            message.documentId,
+          );
+        }
         continue;
       }
 
@@ -75,11 +84,33 @@ exports.dootPublish = async function () {
           errorProcessingMessage = true;
           break;
         }
-        const parkGateDocIds = await getParkGateDocIds(
-          protectedAreaDocId,
-          parkAreaDocId,
-          parkFeatureDocId,
-        );
+
+        // Stop if the park, area or feature isn't in Strapi. With no IDs, the
+        // gate lookup would match unrelated gates and overwrite or delete them.
+        if (!protectedAreaDocId && !parkAreaDocId && !parkFeatureDocId) {
+          logger.error(
+            `dootPublish() failed: no Strapi entity found for ${relationName ?? "item without orcs, orcsAreaNumber or orcsFeatureNumber"}`,
+            message.documentId,
+          );
+          errorProcessingMessage = true;
+          break;
+        }
+
+        let parkGateDocIds;
+        try {
+          parkGateDocIds = await getParkGateDocIds(
+            protectedAreaDocId,
+            parkAreaDocId,
+            parkFeatureDocId,
+          );
+        } catch (error) {
+          logger.error(
+            `dootPublish() failed while retrieving park gates: ${error}`,
+            message.documentId,
+          );
+          errorProcessingMessage = true;
+          break;
+        }
 
         let singleRelationFix = {};
         if (protectedAreaDocId) {
@@ -90,6 +121,7 @@ exports.dootPublish = async function () {
           singleRelationFix = { protectedArea: null, parkArea: null };
         }
 
+        // DOOT currently sends only an empty gateNote placeholder; preserve existing notes.
         if (item.gateInfo) {
           // check the park-gates collection to see if there is an existing record
           // matching the protectedAreaDocId, parkAreaDocId, or parkFeatureDocId
@@ -97,7 +129,6 @@ exports.dootPublish = async function () {
             // update the existing park-gates record
             const updateData = {
               hasGate: item.gateInfo.hasGate,
-              gateNote: item.gateInfo.gateNote,
               gateOpenHoursStartTime: item.gateInfo.gateOpenTime,
               gateOpenHoursEndTime: item.gateInfo.gateCloseTime,
               gateOpen24Hours: item.gateInfo.gateOpen24Hours,
@@ -148,15 +179,17 @@ exports.dootPublish = async function () {
               break;
             }
           }
-        } else {
+        } else if (item.seasonType !== "winter") {
           // If gateInfo is not provided in the input, update any existing park-gates records
           // for this entity to indicate no gate info
+          // Preserves gateNote because DOOT currently does not manage notes.
+          // Winter fee items never include gateInfo (gates are managed with the regular season),
+          // so they leave existing park-gates records unchanged.
           if (parkGateDocIds.length > 0) {
             try {
               await cmsAxios.put(`/api/park-gates/${parkGateDocIds[0]}`, {
                 data: {
                   hasGate: false,
-                  gateNote: "",
                   gateOpenHoursStartTime: null,
                   gateOpenHoursEndTime: null,
                   gateOpen24Hours: null,
