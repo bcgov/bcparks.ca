@@ -1,0 +1,7 @@
+# We're a small team of 3 devs and every PR requires one approval, so all devs
+# own everything instead of maintaining a detailed path-to-owner mapping.
+#
+# This is just to save clicks when requesting reviews on PRs. If you're a future
+# team maintaining this repo, please replace us with your own names. We won't be
+# offended!
+* @duncan-oxd @ayumi-oxd @molund
