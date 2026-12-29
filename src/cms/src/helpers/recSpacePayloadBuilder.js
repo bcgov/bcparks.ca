@@ -6,6 +6,7 @@
 const {
   buildDescriptionWithStandardMessages,
 } = require("./standardMessages.js");
+const { appendLinksToDescription } = require("./advisoryLinks.js");
 
 /**
  * Maps a public advisory audit record to the flattened payload expected by
@@ -23,7 +24,11 @@ function buildPayload(paAudit) {
     advisory_number: paAudit.advisoryNumber ?? null,
     revision_number: paAudit.revisionNumber ?? null,
     title: paAudit.title ?? null,
-    description: buildDescriptionWithStandardMessages(paAudit) || null,
+    description:
+      appendLinksToDescription(
+        buildDescriptionWithStandardMessages(paAudit),
+        paAudit.links,
+      ) || null,
     submitted_by: paAudit.submittedByName ?? null,
     created_by: paAudit.createdByName ?? null,
     access_status_name: paAudit.accessStatus?.accessStatus ?? null,

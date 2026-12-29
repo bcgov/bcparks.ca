@@ -8,6 +8,10 @@ const {
   buildDescriptionWithStandardMessages,
   addStandardMessagesPopulate,
 } = require("../../../helpers/standardMessages.js");
+const {
+  addLinksPopulate,
+  appendLinksToDescription,
+} = require("../../../helpers/advisoryLinks.js");
 
 module.exports = createCoreController(
   "api::public-advisory-audit.public-advisory-audit",
@@ -96,16 +100,20 @@ module.exports = createCoreController(
         .find({
           filters: mergedFilters,
           sort,
-          populate: addStandardMessagesPopulate(populate),
+          populate: addLinksPopulate(addStandardMessagesPopulate(populate)),
           ...paginationOption,
           fields,
           status: "published",
         });
 
-      // append the standardMessages to the description and then delete them from the entity
+      // append the standardMessages and links to the description and then delete them from the entity
       for (const entity of results) {
-        entity.description = buildDescriptionWithStandardMessages(entity);
+        entity.description = appendLinksToDescription(
+          buildDescriptionWithStandardMessages(entity),
+          entity.links,
+        );
         delete entity.standardMessages;
+        delete entity.links;
       }
 
       const sanitizedEntities = await this.sanitizeOutput(results, ctx);
