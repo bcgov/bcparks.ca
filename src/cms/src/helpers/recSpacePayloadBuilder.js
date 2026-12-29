@@ -24,6 +24,11 @@ function buildPayload(paAudit) {
     revision_number: paAudit.revisionNumber ?? null,
     title: paAudit.title ?? null,
     description: buildDescriptionWithStandardMessages(paAudit) || null,
+    links: (paAudit.links ?? []).map(({ documentId, title, url }) => ({
+      document_id: documentId,
+      title,
+      url,
+    })),
     submitted_by: paAudit.submittedByName ?? null,
     created_by: paAudit.createdByName ?? null,
     access_status_name: paAudit.accessStatus?.accessStatus ?? null,
