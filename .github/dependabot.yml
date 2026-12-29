@@ -38,6 +38,10 @@ updates:
       # see: https://github.com/cheeriojs/cheerio/issues/4747
       # 1.0.0-rc.12 has no known security advisories or issues impacting our gatsby project
       - dependency-name: "cheerio"
+
+      # Must match the Playwright Docker image version, which Dependabot doesn't update
+      # see: tests/e2e/openshift/README.md
+      - dependency-name: "@playwright/test"
     groups:
       bcparks-minor-patch:
         applies-to: version-updates

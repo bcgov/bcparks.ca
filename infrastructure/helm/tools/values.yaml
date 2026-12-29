@@ -12,4 +12,4 @@ images:
   # Keep the tag in sync with @playwright/test in tests/e2e/package.json.
   playwright:
     name: mcr.microsoft.com/playwright
-    tag: v1.63.0-noble
+    tag: v1.66.1-noble
