@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Approved management plan tests', ()=>{
-    const approvedManagementPlanURL = '/about/management-plans/approved/';
+    const approvedManagementPlanURL = '/about/management-planning/approved-plans/';
     
     test.beforeEach(async ({page})=>{
         await page.goto('/');   
@@ -14,7 +14,7 @@ test.describe('Approved management plan tests', ()=>{
         await page.getByRole('menuitem', { name: 'Management plans' }).click();
         await expect(page.getByRole('menuitem', { name: 'Management plans' }).nth(1)).toBeVisible();
         await page.getByRole('menuitem', { name: 'Approved management plans' }).click();
-        await expect(page).toHaveURL('/' + 'about/management-plans/approved/');
+        await expect(page).toHaveURL('/' + 'about/management-planning/approved-plans/');
         await expect(page).toHaveTitle('Approved management plans | BC Parks');
         await expect(page.locator('h1', { name: 'Approved management plans'})).toBeVisible();
     });
@@ -31,8 +31,8 @@ test.describe('Approved management plan tests', ()=>{
         await expect(page).toHaveURL('/' + 'about/');
         await page.goBack();
         await page.waitForLoadState('networkidle'); 
-        await page.getByRole('link', { name: 'Management plans', exact: true }).click();
-        await expect(page).toHaveURL('/' + 'about/management-plans/');
+        await page.getByRole('link', { name: 'Managing parks', exact: true }).click();
+        await expect(page).toHaveURL('/' + 'about/management-planning/');
         await page.goBack();
         await page.waitForLoadState('networkidle'); 
         await expect(page.getByLabel('breadcrumb').getByText('Approved management plans')).toBeVisible();
@@ -43,7 +43,7 @@ test.describe('Approved management plan tests', ()=>{
         await page.getByRole('menuitem', { name: 'About' }).click();
         await page.getByRole('menuitem', { name: 'Management plans' }).click();
         await page.getByRole('menuitem', { name: 'Approved management plans' }).click();     
-        await expect(page.getByRole('heading', { name: 'Filter' })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Find a management plan' })).toBeVisible();
 
         const allButton = page.getByRole('button', { name: 'All'});
         await expect(allButton).toBeVisible();
