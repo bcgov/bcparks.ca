@@ -10,6 +10,17 @@ import ScrollToTop from "../../../components/scrollToTop";
 import NoSearchResults from "../../../components/search/noSearchResults";
 
 import "../../../styles/listPage.scss";
+import "../../../styles/staticContent1.scss";
+import "../../../styles/pageContent/pageSection.scss";
+
+const PAGE_TITLE = "Approved management plans";
+const HEADER_IMAGE_URL =
+  "https://nrs.objectstore.gov.bc.ca/kuwyyf/approved_managed_plans_RS_4472_header_6d068633d6.jpg";
+const FIND_PLAN_ID = "find-a-management-plan";
+const MANAGING_PARKS_URL = "/about/management-planning";
+const PLANS_IN_DEVELOPMENT_URL =
+  "/about/management-planning/plans-in-development";
+const CREATING_PLANS_URL = "/about/management-planning/creating-plans";
 
 const DocumentLink = ({ park }) => {
   const docs = park.managementDocuments;
@@ -154,11 +165,11 @@ const ApprovedListPage = () => {
     <Link key="2" to="/about">
       About
     </Link>,
-    <Link key="3" to="/about/management-plans">
-      Management plans
+    <Link key="3" to={MANAGING_PARKS_URL}>
+      Managing parks
     </Link>,
     <div key="4" className="breadcrumb-text">
-      Approved management plans
+      {PAGE_TITLE}
     </div>,
   ];
 
@@ -167,41 +178,75 @@ const ApprovedListPage = () => {
       <div className="max-width-override">
         <Header mode="internal" content={menuContent} />
       </div>
-      <div
-        id="main-content"
-        tabIndex={-1}
-        className="static-content--header unique-page--header page-breadcrumbs"
-      >
-        <Breadcrumbs breadcrumbs={breadcrumbs} />
+      {/* Same header layout as the standard content page (staticContent1) */}
+      <div className="static-content--header">
+        <div id="main-content" tabIndex={-1} className="page-breadcrumbs">
+          <Breadcrumbs breadcrumbs={breadcrumbs} />
+        </div>
+        <div className="header-image-wrapper">
+          <img src={HEADER_IMAGE_URL} alt={PAGE_TITLE} />
+        </div>
+        <h1 className="header-title">{PAGE_TITLE}</h1>
       </div>
-      <div className="static-content-container">
-        <h1 className="header-title">Approved management plans</h1>
-      </div>
-      <div className="static-content-container">
-        <p>
-          The plans listed below guide management decisions in the respective
-          protected areas. Use the filter to look for documents by park name,
-          then click on the document title to download it.
-        </p>
-        <p>
-          If you are looking for a document that is not listed, contact us at{" "}
-          <a href="mailto:parkinfo@gov.bc.ca">parkinfo@gov.bc.ca</a> to request
-          a copy.
-        </p>
-        <p>
-          To learn more about what management plans are and how they are
-          developed, visit the{" "}
-          <Link to="/about/management-plans/planning-process">
-            management planning process
-          </Link>{" "}
-          page.
-        </p>
-      </div>
-
       <div className="static-content-container">
         <div className="page-content-wrapper">
-          <div>
-            <h2 className="sub-heading">Filter</h2>
+          <p>
+            This page provides access to approved management plans in use by BC
+            Parks. These documents contain detailed information on the
+            strategies we are using to manage hundreds of parks and protected
+            areas.
+          </p>
+          <p>
+            Use the <a href={`#${FIND_PLAN_ID}`}>find a management plan tool</a>
+            , below, to view a PDF of the plan you are interested in.
+          </p>
+          <p>
+            Not every park or protected area has a management plan. If you have
+            reason to believe an area has a plan, but you cannot find one, it
+            may be in progress. For information about in-progress plans, see{" "}
+            <Link to={PLANS_IN_DEVELOPMENT_URL}>
+              management plans in development
+            </Link>
+            .
+          </p>
+          <p>
+            If you still cannot find information on a plan for the area you are
+            interested in, contact us at{" "}
+            <a href="mailto:parkinfo@gov.bc.ca">parkinfo@gov.bc.ca</a>. We will
+            inquire for information on the area’s management planning status and
+            direction.
+          </p>
+
+          <div className="page-section">
+            <h2 className="page-section-title">About management plans</h2>
+            <p>
+              A management plan includes detailed information about a park or
+              protected area. It provides direction for protecting the area’s
+              natural environment, cultural heritage, and recreational
+              opportunities.
+            </p>
+            <p>
+              Management plans form a core part of the framework we use to
+              manage parks and protected areas. To learn more about management
+              plans and the role they play in our management framework, see the{" "}
+              <Link to={MANAGING_PARKS_URL}>managing parks</Link> page.
+            </p>
+            <p>
+              The management planning process includes engagement with First
+              Nations, interested organizations, and the public. For information
+              on this process, see the{" "}
+              <Link to={CREATING_PLANS_URL}>creating management plans</Link>{" "}
+              page.
+            </p>
+          </div>
+
+          <div className="page-section" id={FIND_PLAN_ID}>
+            <h2 className="page-section-title">Find a management plan</h2>
+            <p>
+              Click on the letters below to filter the alphabetical list of all
+              approved management plans. Once you have found the plan you are
+              looking for, click on the link to open the PDF in a new tab.
+            </p>
             <div className="filters">
               {filters.map((filter, index) => (
                 <button
@@ -217,30 +262,30 @@ const ApprovedListPage = () => {
                 </button>
               ))}
             </div>
-          </div>
 
-          <div className="lists">
-            {currentFilter === "All" ? (
-              filters.map((filter, index) => (
-                <div key={index} className="list">
-                  {filter !== "All" && <h3>{filter}</h3>}
-                  {filtering(filter).map((park, index) => (
-                    <DocumentLink park={park} key={index} />
-                  ))}
+            <div className="lists">
+              {currentFilter === "All" ? (
+                filters.map((filter, index) => (
+                  <div key={index} className="list">
+                    {filter !== "All" && <h3>{filter}</h3>}
+                    {filtering(filter).map((park, index) => (
+                      <DocumentLink park={park} key={index} />
+                    ))}
+                  </div>
+                ))
+              ) : (
+                <div className="list">
+                  <h3>{currentFilter}</h3>
+                  {hasResult ? (
+                    filtering(currentFilter).map((park, index) => (
+                      <DocumentLink park={park} key={index} />
+                    ))
+                  ) : (
+                    <NoSearchResults page="approved" />
+                  )}
                 </div>
-              ))
-            ) : (
-              <div className="list">
-                <h3>{currentFilter}</h3>
-                {hasResult ? (
-                  filtering(currentFilter).map((park, index) => (
-                    <DocumentLink park={park} key={index} />
-                  ))
-                ) : (
-                  <NoSearchResults page="approved" />
-                )}
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -255,8 +300,8 @@ export default ApprovedListPage;
 
 export const Head = () => (
   <Seo
-    title="Approved management plans"
-    description="The plans listed here guide management decisions in the respective protected areas.
-      Use the filter to look for documents by park name, then click on the document title to download it."
+    title={PAGE_TITLE}
+    image={HEADER_IMAGE_URL}
+    description="Get access to BC Parks management plans. These PDF documents provide detailed information on the strategies we are using to manage parks and protected areas."
   />
 );
